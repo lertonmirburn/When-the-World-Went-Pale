@@ -8,6 +8,11 @@ public class GunController : MonoBehaviour
     [Header("Gun Stats")]
     public float fireRate = 0.5f;
     private float nextFireTime = 0f;
+    private CameraSnap cs;
+    void Awake()
+    {
+        cs = FindFirstObjectByType<CameraSnap>();
+    }
 
     void Update()
     {
@@ -24,17 +29,25 @@ public class GunController : MonoBehaviour
 
     void Shoot()
     {
-        Debug.Log("SHOOT");
-
+        // Fire rate
         nextFireTime = Time.time + fireRate;
         gunAnimator.SetTrigger("Shoot");
+
+        EnemyLane aimedLane = cs.GetAimedLane();
+
+        // Find the closest enemy in the targeted lane
+        BaseEnemy firstEnemy = EnemySpawner.Instance.GetFirstInLane(aimedLane);
+
+        if (firstEnemy != null && firstEnemy.TryGetComponent<IShootable>(out var shootable))
+        {
+            Debug.Log("You shot it");
+            shootable.OnShot();
+        }
 
         if (NoiseManager.Instance != null)
         {
             NoiseManager.Instance.AddNoise(30f);
         }
-
-        // to detect if we hit a monster in the fog.
     }
     void Reload()
     {

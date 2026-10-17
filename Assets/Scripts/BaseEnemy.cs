@@ -1,12 +1,25 @@
-// 1. The Interfaces
+// The Interfaces
 using UnityEngine;
 
 public interface IShootable { void OnShot(); }
 public interface IHearNoise { void OnNoiseDetected(Vector3 noiseLocation); }
-
-// 2. The Base Class
+public enum EnemyLane
+{
+    Left,
+    Center,
+    Right,
+    Besides
+}
+// The Base Class
 public abstract class BaseEnemy : MonoBehaviour
 {
+    public EnemyLane CurrentLane { get; private set; }
+
+    public void SetLane(EnemyLane lane)
+    {
+        CurrentLane = lane;
+    }
+
     protected Transform player;
 
     virtual protected void Start()
@@ -14,7 +27,10 @@ public abstract class BaseEnemy : MonoBehaviour
         player = GameObject.Find("Player").transform;
     }
 
+
     protected abstract void ExecutePlayerInteraction();
+
+
 }
 
 //The Frightened
