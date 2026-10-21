@@ -3,11 +3,23 @@ using UnityEngine;
 public class GunController : MonoBehaviour
 {
     [Header("Gun References")]
-    public Animator gunAnimator;
+    [SerializeField] private Animator gunAnimator;
+    [SerializeField] private GameObject heldBulletVisual;
+    [SerializeField] private GameObject[] chamberBulletVisuals = new GameObject[6];
 
     [Header("Gun Stats")]
     public float fireRate = 0.5f;
     private float nextFireTime = 0f;
+    public float reloadStepDelay = 0.25f; // Prevents spamming Q/E/R instantly
+    private float nextActionTime = 0f;
+
+    // Reload stuff
+    private int loadedAmmo = 6;
+    private bool actionInProgress;
+
+    private bool isReloading = false;
+    private bool holdingBullet = false;
+    private bool cylinderVisuallyOpen = false;
     private CameraSnap cs;
     void Awake()
     {
@@ -16,19 +28,68 @@ public class GunController : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetMouseButtonDown(0) && Time.time >= nextFireTime)
-        {
-            Shoot();
-        }
-
+        if (Time.time < nextActionTime) return;
         if (Input.GetKeyDown(KeyCode.R))
         {
-            Reload();
+            ToggleReload();
+            return;
+        }
+
+        if (!isReloading)
+        {
+            if (Input.GetMouseButtonDown(0) && Time.time >= nextFireTime)
+            {
+                Shoot();
+            }
+            return;
+        }
+
+        if (!cylinderVisuallyOpen) return;
+
+        if (Input.GetKeyDown(KeyCode.Q) && !holdingBullet && loadedAmmo < chamberBulletVisuals.Length)
+        {
+            holdingBullet = true;
+
+            //gunAnimator.SetBool("HoldingBullet", true);
+            if (heldBulletVisual != null)
+                heldBulletVisual.SetActive(true);
+        }
+        else if (Input.GetKeyDown(KeyCode.E) && holdingBullet)
+        {
+            holdingBullet = false;
+            loadedAmmo++;
+
+            //gunAnimator.SetBool("HoldingBullet", false);
+            if (heldBulletVisual != null)
+                heldBulletVisual.SetActive(false);
+
+            UpdateVisuals(); // Or even simpler: chamberBulletVisuals[loadedAmmo - 1].SetActive(true);
         }
     }
+    // --- ANIMATION EVENTS FOR VISUAL SYNC ---
 
+    // Put this event on the LAST frame of reload_open
+    public void OnCylinderOpened()
+    {
+        if (!isReloading) return; // Safety check in case player canceled early
+        cylinderVisuallyOpen = true;
+        UpdateVisuals();
+    }
+
+    // Put this event on the frame of reload_close where the cylinder snaps shut (or last frame)
+    public void OnCylinderClosed()
+    {
+        cylinderVisuallyOpen = false;
+        UpdateVisuals();
+    }
+
+    // ----------------------------------------
     void Shoot()
     {
+        if (!TryConsumeRound())
+        {
+            return;
+        }
         // Fire rate
         nextFireTime = Time.time + fireRate;
         gunAnimator.SetTrigger("Shoot");
@@ -49,8 +110,40 @@ public class GunController : MonoBehaviour
             NoiseManager.Instance.AddNoise(30f);
         }
     }
-    void Reload()
+    private void ToggleReload()
     {
-        gunAnimator.SetTrigger("Reload");
+        
+
+        isReloading = !isReloading;
+        holdingBullet = false; // Drop any bullet in hand if closing
+        nextActionTime = Time.time + reloadStepDelay;
+
+        gunAnimator.SetBool("IsReloading", isReloading);
+        //gunAnimator.SetBool("HoldingBullet", false);
+
+        // If closing the gun while holding a bullet in hand, hide ONLY the hand bullet.
+        // Do NOT touch the chamber loop yet—let the Animation Events handle the chamber!
+        if (heldBulletVisual != null)
+            heldBulletVisual.SetActive(isReloading && holdingBullet);
+    }
+
+    public bool TryConsumeRound()
+    {
+        if (isReloading || loadedAmmo <= 0)
+            return false;
+
+        loadedAmmo--;
+
+        return true;
+    }
+
+    private void UpdateVisuals()
+    {
+        // Only show chamber bullets while the cylinder is open (isReloading)
+        for (int i = 0; i < chamberBulletVisuals.Length; i++)
+        {
+            if (chamberBulletVisuals[i] != null)
+                chamberBulletVisuals[i].SetActive(cylinderVisuallyOpen && i < loadedAmmo);
+        }
     }
 }

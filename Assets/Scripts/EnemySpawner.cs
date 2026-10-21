@@ -116,6 +116,7 @@ public class EnemySpawner : MonoBehaviour
         float xPos = 0f;
         if (lane == EnemyLane.Left) xPos = -laneWidth;
         else if (lane == EnemyLane.Right) xPos = laneWidth;
+        else if (lane == EnemyLane.Besides) xPos = -laneWidth;
 
         Vector3 spawnPos = new Vector3(xPos, 0.43f, player.position.z + spawnZ);
 

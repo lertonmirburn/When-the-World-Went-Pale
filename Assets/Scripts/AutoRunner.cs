@@ -3,8 +3,9 @@ using UnityEngine;
 public class AutoRunner : MonoBehaviour
 {
     [Header("Travel Settings")]
-    public float moveSpeed = 3f; // Slow, dreadful walking pace
-    public float distanceToBunker = 20f; // Total distance to win
+    public float moveSpeed = 3f;
+    public float distanceToBunker = 20f;
+    public float currentSpeed;
 
     [Header("Runtime Info")]
     public float distanceTraveled = 0f;
@@ -12,12 +13,19 @@ public class AutoRunner : MonoBehaviour
 
     void Update()
     {
-        if (stop) return;
-        if (Input.GetKey(KeyCode.Space))
+        if (stop)
+        {
+            currentSpeed = 0f;
             return;
+        }
 
-        transform.Translate(Vector3.forward * moveSpeed * Time.deltaTime, Space.World);
-        distanceTraveled += moveSpeed * Time.deltaTime;
+        if (Input.GetKey(KeyCode.Space))
+            currentSpeed = 0f;
+        else
+            currentSpeed = moveSpeed;
+
+        transform.Translate(Vector3.forward * currentSpeed * Time.deltaTime, Space.World);
+        distanceTraveled += currentSpeed * Time.deltaTime;
 
         if (distanceTraveled >= distanceToBunker)
         {
@@ -29,6 +37,7 @@ public class AutoRunner : MonoBehaviour
     void ReachBunker()
     {
         stop = true;
+        currentSpeed = 0f;
         Debug.Log("Reached the safe zone!");
     }
 }
