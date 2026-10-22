@@ -8,12 +8,12 @@ public class NoiseManager : MonoBehaviour
     [Header("Noise Meter Settings")]
     public float currentNoise = 0f;
     public float maxNoise = 100f;
-    public float noiseDecayRate = 2f;
+    public float noiseDecayRate = 0.5f;
     [Header("UI References")]
     public Image noiseBarFill;
     public Color quietColor = Color.white;
     public Color loudColor = Color.red;
-    private AutoRunner ar;
+    private PlayerScript ps;
 
     void Awake()
     {
@@ -22,17 +22,17 @@ public class NoiseManager : MonoBehaviour
             Instance = this;
         else Destroy(gameObject);
 
-        ar = FindFirstObjectByType<AutoRunner>();
+        ps = FindFirstObjectByType<PlayerScript>();
     }
 
     void Update()
     {
-        if (ar != null && ar.currentSpeed != 0)
+        if (ps != null && ps.currentSpeed != 0)
         {
-            currentNoise += noiseDecayRate * Time.deltaTime;
+            currentNoise += 0.1f * Time.deltaTime;
         }
         // Gradually reduce noise over time if the player is being quiet
-        if (currentNoise > 0 && ar.currentSpeed == 0)
+        if (currentNoise > 0 && ps.currentSpeed == 0)
         {
             currentNoise -= noiseDecayRate * Time.deltaTime;
         }
@@ -41,7 +41,6 @@ public class NoiseManager : MonoBehaviour
         UpdateNoiseUI();
     }
 
-    // Other scripts call this to spike the meter
     public void AddNoise(float amount)
     {
         currentNoise += amount;

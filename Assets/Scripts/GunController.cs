@@ -28,6 +28,22 @@ public class GunController : MonoBehaviour
 
     void Update()
     {
+        //COMPANION STUFF
+        // Only allow cycling or shushing when the player is looking at the Besides lane (S)
+        if (cs.GetAimedLane() == EnemyLane.Besides)
+        {
+            if (Input.GetKeyDown(KeyCode.Tab))
+            {
+                CompanionManager.Instance.CycleNextCompanion();
+            }
+
+            if (Input.GetKeyDown(KeyCode.F))
+            {
+                Debug.Log("You shushed npc");
+                CompanionManager.Instance.GetActiveCompanion()?.Shush();
+            }
+        }
+        // GUN STUFF
         if (Time.time < nextActionTime) return;
         if (Input.GetKeyDown(KeyCode.R))
         {
@@ -58,19 +74,24 @@ public class GunController : MonoBehaviour
         {
             holdingBullet = false;
             loadedAmmo++;
-
+            SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadInsertSound);
             //gunAnimator.SetBool("HoldingBullet", false);
             if (heldBulletVisual != null)
                 heldBulletVisual.SetActive(false);
 
             UpdateVisuals(); // Or even simpler: chamberBulletVisuals[loadedAmmo - 1].SetActive(true);
         }
+
+
+
+
     }
     // --- ANIMATION EVENTS FOR VISUAL SYNC ---
 
     // Put this event on the LAST frame of reload_open
     public void OnCylinderOpened()
     {
+        SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadOpenSound);
         if (!isReloading) return; // Safety check in case player canceled early
         cylinderVisuallyOpen = true;
         UpdateVisuals();
@@ -79,6 +100,7 @@ public class GunController : MonoBehaviour
     // Put this event on the frame of reload_close where the cylinder snaps shut (or last frame)
     public void OnCylinderClosed()
     {
+        SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadCloseSound);
         cylinderVisuallyOpen = false;
         UpdateVisuals();
     }
@@ -93,7 +115,7 @@ public class GunController : MonoBehaviour
         // Fire rate
         nextFireTime = Time.time + fireRate;
         gunAnimator.SetTrigger("Shoot");
-
+        SoundManager.Instance.PlaySFX(SoundManager.Instance.shootSound);
         EnemyLane aimedLane = cs.GetAimedLane();
 
         // Find the closest enemy in the targeted lane
@@ -112,8 +134,6 @@ public class GunController : MonoBehaviour
     }
     private void ToggleReload()
     {
-        
-
         isReloading = !isReloading;
         holdingBullet = false; // Drop any bullet in hand if closing
         nextActionTime = Time.time + reloadStepDelay;

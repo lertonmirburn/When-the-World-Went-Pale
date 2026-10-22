@@ -24,7 +24,7 @@ public class CameraSnap : MonoBehaviour
         if (currentAngle == angleCenter) return EnemyLane.Center;
         if (currentAngle == angleLeft) return EnemyLane.Left;
         if (currentAngle == angleRight) return EnemyLane.Right;
-
+        if (currentAngle == angleBeside) return EnemyLane.Besides;
         return EnemyLane.Besides;
     }
 

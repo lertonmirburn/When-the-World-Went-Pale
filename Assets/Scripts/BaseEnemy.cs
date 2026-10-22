@@ -14,12 +14,24 @@ public enum EnemyLane
 public abstract class BaseEnemy : MonoBehaviour
 {
     public EnemyLane CurrentLane { get; private set; }
-
+    protected AudioSource enemyAudio;
     public void SetLane(EnemyLane lane)
     {
         CurrentLane = lane;
     }
-
+    protected virtual void Awake()
+    {
+        enemyAudio = GetComponent<AudioSource>();
+        if (enemyAudio == null)
+        {
+            enemyAudio = gameObject.AddComponent<AudioSource>();
+        }
+        enemyAudio = GetComponent<AudioSource>();
+        enemyAudio.playOnAwake = false;
+        enemyAudio.spatialBlend = 1f; // 1f = Full 3D directional audio (Left/Center/Right panning)
+        enemyAudio.minDistance = 5f;
+        enemyAudio.maxDistance = 70f;
+    }
     protected Transform player;
 
     virtual protected void Start()
@@ -30,7 +42,38 @@ public abstract class BaseEnemy : MonoBehaviour
 
     protected abstract void ExecutePlayerInteraction();
 
+    // continuous sound
+    public void PlayLoopingSound(AudioClip clip, float volume = 1f)
+    {
+        if (enemyAudio == null || clip == null) return;
+        enemyAudio.clip = clip;
+        enemyAudio.volume = volume;
+        enemyAudio.loop = true;
+        if (!enemyAudio.isPlaying) enemyAudio.Play();
+    }
 
+    public void StopLoopingSound()
+    {
+        if (enemyAudio != null) enemyAudio.Stop();
+    }
+
+    // one sound
+    public void PlayMonsterOneShot(AudioClip clip)
+    {
+        if (enemyAudio != null && clip != null)
+            enemyAudio.PlayOneShot(clip);
+    }
+    public virtual void StopWorking()
+    {
+        StopAllCoroutines(); 
+
+        if (enemyAudio != null)
+        {
+            enemyAudio.Stop(); 
+        }
+
+        Destroy(gameObject);
+    }
 }
 
 //The Frightened
