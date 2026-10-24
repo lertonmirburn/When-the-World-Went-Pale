@@ -7,20 +7,25 @@ public class WatcherAI : BaseEnemy, IShootable
     public float timeToBanish = 8f;
 
     [Tooltip("How many seconds of ignoring it before it attacks")]
-    public float timeToAttack = 15f;
+    public float timeToAttack = 12f;
 
     [Header("Audio")]
-    public AudioClip attackClip;
+    public AudioClip attackSound;
     public Sprite AttackSprite;
+    public Animator animator;
     private CameraSnap cs;
     private float watchedTimer;
     private float ignoredTimer;
     private bool hasAttacked = false;
+    private int currentAnimState = 3;
 
     protected override void Awake()
     {
         base.Awake();
         cs = FindFirstObjectByType<CameraSnap>();
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
     }
     protected override void Start()
     {
@@ -33,7 +38,7 @@ public class WatcherAI : BaseEnemy, IShootable
     }
     void Update()
     {
-        if (hasAttacked || cs == null)
+        if (hasAttacked || cs == null || (isAttacking))
             return;
 
         if (cs.GetAimedLane() == CurrentLane)
@@ -61,11 +66,36 @@ public class WatcherAI : BaseEnemy, IShootable
                 ExecutePlayerInteraction();
             }
         }
+        UpdateAnimationState();
 
+    }
+    private void UpdateAnimationState()
+    {
+        if (animator == null) return;
+
+        float timeLeft = timeToAttack - ignoredTimer;
+        int targetState = 3;
+
+        if (timeLeft <= 3f)
+            targetState = 3; 
+        
+        else if (timeLeft <= 8f)
+            targetState = 2; 
+        
+        else
+            targetState = 1; 
+        
+
+        // Only tell the Animator to play if the state actually needs to change
+        if (targetState != currentAnimState)
+        {
+            currentAnimState = targetState;
+            animator.Play("state" + targetState);
+        }
     }
     void LateUpdate()
     {
-        if (player == null || hasAttacked)
+        if (player == null || hasAttacked || isAttacking)
             return;
 
         transform.position = new Vector3(
@@ -76,28 +106,16 @@ public class WatcherAI : BaseEnemy, IShootable
     }
     protected override void ExecutePlayerInteraction()
     {
-        Debug.Log("Watcher attacked you! -1 Health");
-        if (PointBlankUI.Instance != null)
-        {
-            PointBlankUI.Instance.TriggerAttack(AttackSprite);
-        }
-        if (attackClip != null && SoundManager.Instance != null)
-        {
-            SoundManager.Instance.PlaySFX(attackClip);
-        }
-        if (PlayerScript.Instance != null)
-        {
-            PlayerScript.Instance.TakeDamage(1);
-        }
-
-        if (EnemySpawner.Instance != null)
-            EnemySpawner.Instance.RemoveFromLane(CurrentLane, this);
-
-        Destroy(gameObject);
+        if (animator != null) animator.Play("state4");
+        TriggerStruggleAttack(AttackSprite, attackSound, Random.Range(15, 26), 5f, 2, false);
     }
 
     public void OnShot()
     {
+        if (isAttacking) return; 
+
+        if (animator != null) animator.Play("state4");
+        TriggerStruggleAttack(AttackSprite, attackSound, Random.Range(15, 26), 5f, 2, false);
         Debug.Log("You shot Stalker so it took your arm");
     }
 

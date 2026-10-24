@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8846844442286554817}
   - component: {fileID: 4852054089720982533}
   - component: {fileID: 626885866344645758}
+  - component: {fileID: 7760888931582102784}
   m_Layer: 0
   m_Name: Frightened
   m_TagString: Untagged
@@ -113,12 +114,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2277307ef899fc2408fddaa4158b9f87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  revealDistance: 20
+  isAttacking: 0
+  enemyName: Fright
+  revealDistance: 35
   minWaitTime: 5
   maxWaitTime: 10
-  aggroDistance: 2
   spriteRenderer: {fileID: 8846844442286554817}
-  warningScream: {fileID: 8300000, guid: d57a4d6761aa674448cafd390e0aff02, type: 3}
+  warningScream: {fileID: 8300000, guid: 14ec108c65ccf1b4890a0a3b88833e50, type: 3}
   wildSounds:
   - {fileID: 8300000, guid: ccfe2e86fd6a08242afefbac6a7e5b43, type: 3}
   - {fileID: 8300000, guid: f82219a3f902313428a392859acaadb9, type: 3}
@@ -126,5 +128,19 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 73924e22f71b089489945c66055fefda, type: 3}
   - {fileID: 8300000, guid: 8e9d9211d69489c44b8f6d6a69da6b1b, type: 3}
   rushingSound: {fileID: 8300000, guid: 4c80eaf5063c77f4a851c0abef8da8db, type: 3}
-  attackSound: {fileID: 8300000, guid: d57a4d6761aa674448cafd390e0aff02, type: 3}
+  attackSound: {fileID: 8300000, guid: 3f37ab6948e1f0b459bacce4caa4ae05, type: 3}
   AttackSprite: {fileID: 21300000, guid: 7acbd6839a2174042a6c87fb394e8b1b, type: 3}
+--- !u!114 &7760888931582102784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030256590766468674}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0721c86985b1084a99fcd0030101880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fogStartDistance: 10
+  fogEndDistance: 50

@@ -7,8 +7,7 @@ public class CompanionAI : BaseEnemy, IShootable
     public bool isUninvited = false;
 
     [Header("Encounter in Fog (Before Recruitment)")]
-    public float revealDistance = 18f;  // Distance when their sprite appears in the fog
-    public float recruitDistance = 12f; // Distance where player can press F to offer help
+    public float revealDistance = 25f;  // Distance when their sprite appears in the fog
     [Header("Beside Player Positioning & Slide")]
     public Vector3 besideOffset = new Vector3(-3f, 0.43f, -1.5f);      
     public Vector3 walkUpStartOffset = new Vector3(-5.5f, 0.43f, -4.5f); 
@@ -31,8 +30,8 @@ public class CompanionAI : BaseEnemy, IShootable
     public AudioClip[] soundsClip;
     public AudioClip[] greetSounds;
 
-    public float crowdVolume = 0.2f;
-    public float besideVolume = 1.0f;
+    private float crowdVolume = 0.2f;
+    private float besideVolume = 0.5f;
     [HideInInspector] public bool isRecruited = false;
     [HideInInspector] public bool isBesidePlayer = false;
     private bool isMakingNoise = false;
@@ -47,7 +46,6 @@ public class CompanionAI : BaseEnemy, IShootable
     protected override void Start()
     {
         base.Start();
-
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
 
@@ -55,16 +53,16 @@ public class CompanionAI : BaseEnemy, IShootable
             spriteRenderer.sprite = normalSprite;
 
         // Start hidden in the fog until the player gets close
-        if (!isRecruited && spriteRenderer != null)
-        {
-            PlayMonsterOneShot(SoundManager.Instance.GetRandomRandomSound(greetSounds));
-            spriteRenderer.enabled = false;
-        }
+        //if (!isRecruited && spriteRenderer != null)
+        //{
+        //    PlayMonsterOneShot(SoundManager.Instance.GetRandomRandomSound(greetSounds));
+        //    spriteRenderer.enabled = false;
+        //}
             
 
         currentOffset = walkUpStartOffset;
 
-        ResetQuietTimer();
+        //ResetQuietTimer();
         ResetAnomalyTimer();
     }
 
@@ -78,7 +76,7 @@ public class CompanionAI : BaseEnemy, IShootable
             return;
         }
 
-        HandleNoiseBehavior();
+        //HandleNoiseBehavior();
 
         if (isUninvited && isBesidePlayer)
         {
@@ -224,6 +222,9 @@ public class CompanionAI : BaseEnemy, IShootable
         if (isUninvited)
         {
             Debug.Log("You executed the Uninvited!");
+            int randomIndex = Random.Range(0,soundsClip.Length);
+            SoundManager.Instance.PlaySFX(soundsClip[randomIndex]);
+            NoiseManager.Instance.AddNoise(20f);
         }
         else
         {

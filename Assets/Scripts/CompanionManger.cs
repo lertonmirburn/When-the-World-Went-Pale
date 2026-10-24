@@ -28,6 +28,7 @@ public class CompanionManager : MonoBehaviour
     void Update()
     {
         if (companionList.Count == 0) return;
+        UpdateCompanionUI();
     }
 
     public void AddCompanionToList(CompanionAI newCompanion)

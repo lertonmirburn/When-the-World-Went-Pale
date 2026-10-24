@@ -2,21 +2,27 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PointBlankUI : MonoBehaviour
+public class AttackUI : MonoBehaviour
 {
-    public static PointBlankUI Instance { get; private set; }
+    public static AttackUI Instance { get; private set; }
 
     [Header("UI References")]
-    public Image attackImage;       // The MonsterAttackImage on your Canvas
-    public Image redDamageFlash;    // Optional: full-screen red Image for hit feedback
+    public Image attackImage;
+    public Image redDamageFlash;
+    public Image gunImage;
+    [Header("Struggle UI")]
+    public GameObject strugglePanel;
+    public UnityEngine.UI.Image struggleCircleFill;
 
     [Header("Attack Effect Settings")]
-    public float attackDuration = 0.45f;
-    public float shakeIntensity = 25f; // How violently the PNG shakes on screen
-    public float startScale = 0.7f;    // Starts slightly smaller...
-    public float endScale = 1.25f;     // ...and lunges right into your face!
+    public float defaultDuration = 0.45f; // For quick hits (Vermin)
+    public float shakeIntensity = 20f;
+    public float startScale = 1f;
+    public float endScale = 1.25f;
 
     private RectTransform attackRect;
+    private RectTransform gunRect;
+
     private Vector2 originalAnchoredPos;
     private Coroutine activeAttackRoutine;
 
@@ -31,28 +37,32 @@ public class PointBlankUI : MonoBehaviour
             originalAnchoredPos = attackRect.anchoredPosition;
             attackImage.enabled = false;
         }
-
+        if (gunImage == null)
+        {
+            gunRect = gunImage.GetComponent<RectTransform>();
+            originalAnchoredPos = attackRect.anchoredPosition;
+            gunImage.enabled = true;
+        }
         if (redDamageFlash != null)
         {
             redDamageFlash.enabled = false;
         }
     }
 
-    // Monsters call this right before Destroy(gameObject)!
-    public void TriggerAttack(Sprite monsterAttackSprite)
+    // Notice we added customDuration here!
+    public void TriggerAttack(Sprite monsterAttackSprite, float customDuration = -1f)
     {
         if (attackImage == null || monsterAttackSprite == null) return;
 
-        // If two monsters hit you at almost the same time, restart the visual cleanly
         if (activeAttackRoutine != null)
             StopCoroutine(activeAttackRoutine);
 
-        activeAttackRoutine = StartCoroutine(PlayPointBlankRoutine(monsterAttackSprite));
+        float durationToUse = (customDuration > 0f) ? customDuration : defaultDuration;
+        activeAttackRoutine = StartCoroutine(PlayPointBlankRoutine(monsterAttackSprite, durationToUse));
     }
 
-    private IEnumerator PlayPointBlankRoutine(Sprite spriteToDisplay)
+    private IEnumerator PlayPointBlankRoutine(Sprite spriteToDisplay, float duration)
     {
-        // 1. Stop spawner and wipe active street monsters immediately
         if (EnemySpawner.Instance != null)
         {
             EnemySpawner.Instance.StopAllSpawningAndMonsters();
@@ -61,15 +71,14 @@ public class PointBlankUI : MonoBehaviour
         attackImage.sprite = spriteToDisplay;
         attackImage.enabled = true;
 
-        if (redDamageFlash != null)
-            redDamageFlash.enabled = true;
+        if (redDamageFlash != null) redDamageFlash.enabled = false;
 
         float elapsed = 0f;
 
-        while (elapsed < attackDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float progress = elapsed / attackDuration;
+            float progress = elapsed / duration;
 
             float currentScale = Mathf.Lerp(startScale, endScale, progress);
             attackRect.localScale = new Vector3(currentScale, currentScale, 1f);
@@ -77,22 +86,54 @@ public class PointBlankUI : MonoBehaviour
             Vector2 randomShake = Random.insideUnitCircle * shakeIntensity;
             attackRect.anchoredPosition = originalAnchoredPos + randomShake;
 
-            if (redDamageFlash != null && progress > 0.4f)
-                redDamageFlash.enabled = false;
+            if (redDamageFlash != null && progress > 0.7f)
+                redDamageFlash.enabled = true;
 
             yield return null;
         }
 
-        // 2. Hide the attack UI
+        ResetUIAndResume();
+    }
+
+    public void StopAttackEarly()
+    {
+        if (activeAttackRoutine != null)
+        {
+            StopCoroutine(activeAttackRoutine);
+            activeAttackRoutine = null;
+        }
+
+        ResetUIAndResume();
+    }
+
+    private void ResetUIAndResume()
+    {
         attackImage.enabled = false;
         if (redDamageFlash != null) redDamageFlash.enabled = false;
         attackRect.anchoredPosition = originalAnchoredPos;
         attackRect.localScale = Vector3.one;
 
-        // 3. Everything goes back to normal (as long as the player didn't die!)
         if (EnemySpawner.Instance != null && PlayerScript.Instance != null && PlayerScript.Instance.currentHealth > 0)
         {
             EnemySpawner.Instance.ResumeSpawning();
         }
+    }
+
+    public void ShowStruggle()
+    {
+        if (strugglePanel != null) strugglePanel.SetActive(true);
+        if (struggleCircleFill != null) struggleCircleFill.fillAmount = 0f;
+        if (gunImage != null) gunImage.enabled = false;
+    }
+
+    public void UpdateStruggle(float progress)
+    {
+        if (struggleCircleFill != null) struggleCircleFill.fillAmount = progress;
+    }
+
+    public void HideStruggle()
+    {
+        if (strugglePanel != null) strugglePanel.SetActive(false);
+        if (gunImage != null) gunImage.enabled = true;
     }
 }

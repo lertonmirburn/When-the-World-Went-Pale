@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.XR.GoogleVr;
 using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
@@ -17,13 +18,10 @@ public class EnemySpawner : MonoBehaviour
     private float laneWidth = 20f;
     private bool stopAllSpawning = false;
     [Header("Timer Settings")]
-    public float baseSpawnDelay = 30f;
+    public float baseSpawnDelay = 20f;
     public float minimumSpawnDelay = 8f;
     private float spawnTimer = 0f;
-    [Header("Shared Fog Sounds (Fright, NPC, Uninvited)")]
-    public AudioClip[] wildSounds;
-    public AudioClip[] FrightWildSounds;
-    public AudioClip[] UninvitedWildSounds;
+
 
     // A dictionary holding a separate list of enemies for each lane, ordered by spawn time
     private Dictionary<EnemyLane, List<BaseEnemy>> laneQueues = new Dictionary<EnemyLane, List<BaseEnemy>>();
@@ -69,17 +67,59 @@ public class EnemySpawner : MonoBehaviour
             spawnTimer = 0f; // Reset timer
         }
     }
-
+    public int day;
     //------------------------------SPAWNING SYSTEM------------------------------
     void PickRandomToSpawn()
     {
-        switch (Random.Range(0, 4))
+        int roll = Random.Range(1, 101);
+        if (day == 1) {
+            StartCoroutine(SpawnVermin());
+        }
+        else if (day == 2)
         {
-            case 0: SpawnFrightened(); break;
-            case 1: SpawnWatcher(); break;
-            case 2: StartCoroutine(SpawnVermin()); break;
-            case 3: SpawnUninvited(); break;
-            case 4: SpawnHomesick(); break;
+            if (roll <= 5) // 5% chance for the rare Behemoth
+                SpawnHomesick();
+            if (roll <= 75)
+                SpawnFrightened();
+            else
+                StartCoroutine(SpawnVermin());
+        }
+        else if (day == 3)
+        {
+            if (roll <= 5) // 5% chance for the rare Behemoth
+                SpawnHomesick();
+            if (roll <= 25) // 25% chance 
+                StartCoroutine(SpawnVermin());
+            else if (roll <= 75) // 50% chance 
+                SpawnWatcher();
+            else // 25% chance 
+                SpawnFrightened();
+        }
+        else if (day == 4)
+        {
+            if (roll <= 5) // 5% chance for the rare Behemoth
+                SpawnHomesick();
+            else if (roll <= 25) // 20% chance
+                SpawnWatcher();
+            else if (roll <= 40) // 15% chance
+                SpawnUninvited();
+            else if (roll <= 70) // 30% chance
+                SpawnFrightened();
+            else // The remaining 30% 
+                StartCoroutine(SpawnVermin());
+        }
+        else if (day == 5)
+        {
+            if (roll <= 10) // 15% chance for the rare Behemoth
+                SpawnHomesick();
+            else if (roll <= 30) // 20% chance
+                SpawnWatcher();
+            else if (roll <= 45) // 15% chance
+                SpawnUninvited();
+            else if (roll <= 70) // 30% chance
+                SpawnFrightened();
+            else // The remaining 30% 
+                StartCoroutine(SpawnVermin());
         }
     }
 
@@ -111,8 +151,9 @@ public class EnemySpawner : MonoBehaviour
 
     void SpawnUninvited()
     {
-        // 50% chance to sneak directly into the player's group and shuffle the list
-        if (Random.value < 0.25f && CompanionManager.Instance.GetCount() > 0)
+        // 25% chance to sneak directly into the player's group and shuffle the list
+        //if (Random.value < 0.25f && CompanionManager.Instance.GetCount() > 0)
+        if (CompanionManager.Instance.GetCount() == 0)
         {
             if (uninvitedPrefab == null) return;
 
@@ -126,21 +167,22 @@ public class EnemySpawner : MonoBehaviour
                 com.isRecruited = true;
                 com.SetLane(EnemyLane.Besides);
 
-                CompanionManager.Instance.AddAndShuffle(com);
+                //CompanionManager.Instance.AddAndShuffle(com);
+                CompanionManager.Instance.AddCompanionToList(com);
             }
             return;
         }
 
-        // Spawn an Innocent NPC or Uninvited 
-        EnemyLane randomLane = (EnemyLane)Random.Range(0, 3);
-        GameObject prefabToSpawn = Random.value < 0.5f ? npcPrefab : uninvitedPrefab;
+        //// Spawn an Innocent NPC or Uninvited 
+        //EnemyLane randomLane = (EnemyLane)Random.Range(0, 3);
+        //GameObject prefabToSpawn = Random.value < 0.5f ? npcPrefab : uninvitedPrefab;
 
-        SpawnMonster(prefabToSpawn, randomLane); 
+        //SpawnMonster(prefabToSpawn, randomLane); 
     }
 
     void SpawnHomesick()
     {
-        //SpawnMonster(behemothPrefab, EnemyLane.Center);
+        SpawnMonster(homesickPrefab, EnemyLane.Center);
     }
     void SpawnMonster(GameObject enemyPrefab, EnemyLane lane, float spawnZ = 40f)
     {

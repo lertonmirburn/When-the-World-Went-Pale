@@ -4,12 +4,11 @@ using System.Collections;
 public class FrightAI : BaseEnemy, IShootable, IHearNoise
 {
     [Header("Stats")]
-    public float revealDistance = 20f;
+    public float revealDistance = 25f;
     public float minWaitTime = 5f;
     public float maxWaitTime = 10f;
     private float waitTime;
 
-    public float aggroDistance = 2f;
     public SpriteRenderer spriteRenderer;
     [Header("Audio")]
     public AudioClip warningScream;
@@ -54,7 +53,7 @@ public class FrightAI : BaseEnemy, IShootable, IHearNoise
     // ATTACK
     private void TriggerRush()
     {
-        if (isRushing) return; 
+        if (isRushing) return;
 
         isRushing = true;
         StartCoroutine(RushSequenceRoutine());
@@ -66,7 +65,7 @@ public class FrightAI : BaseEnemy, IShootable, IHearNoise
 
         if (rushingSound != null)
             PlayMonsterOneShot(rushingSound);
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(2.5f);
 
         if (spriteRenderer != null)
         {
@@ -89,24 +88,7 @@ public class FrightAI : BaseEnemy, IShootable, IHearNoise
 
     protected override void ExecutePlayerInteraction()
     {
-        Debug.Log("Fright attacked you! -1 Health");
-        if (PointBlankUI.Instance != null)
-        {
-            PointBlankUI.Instance.TriggerAttack(AttackSprite);
-        }
-        if (attackSound != null && SoundManager.Instance != null)
-        {
-            SoundManager.Instance.PlaySFX(attackSound);
-        }
-        if (PlayerScript.Instance != null)
-        {
-            PlayerScript.Instance.TakeDamage(1);
-        }
-
-        if (EnemySpawner.Instance != null)
-            EnemySpawner.Instance.RemoveFromLane(CurrentLane, this);
-
-        Destroy(gameObject);
+        TriggerStruggleAttack(AttackSprite, attackSound, Random.Range(10, 20), 4f);
     }
 
     public void OnShot()
@@ -128,4 +110,6 @@ public class FrightAI : BaseEnemy, IShootable, IHearNoise
             Debug.Log("Noise startled the Charger into rushing early!");
         }
     }
+
+
 }

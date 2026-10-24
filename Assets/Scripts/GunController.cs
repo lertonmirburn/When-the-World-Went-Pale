@@ -17,7 +17,7 @@ public class GunController : MonoBehaviour
     private int loadedAmmo = 6;
     private bool actionInProgress;
 
-    private bool isReloading = false;
+    public bool isReloading = false;
     private bool holdingBullet = false;
     private bool cylinderVisuallyOpen = false;
     private CameraSnap cs;
@@ -28,21 +28,22 @@ public class GunController : MonoBehaviour
 
     void Update()
     {
+        if (PlayerScript.Instance.isStruggling) return;
         //COMPANION STUFF
         // Only allow cycling or shushing when the player is looking at the Besides lane (S)
-        if (cs.GetAimedLane() == EnemyLane.Besides)
-        {
-            if (Input.GetKeyDown(KeyCode.Tab))
-            {
-                CompanionManager.Instance.CycleNextCompanion();
-            }
+        //if (cs.GetAimedLane() == EnemyLane.Besides)
+        //{
+        //    if (Input.GetKeyDown(KeyCode.Tab))
+        //    {
+        //        CompanionManager.Instance.CycleNextCompanion();
+        //    }
 
-            if (Input.GetKeyDown(KeyCode.F))
-            {
-                Debug.Log("You shushed npc");
-                CompanionManager.Instance.GetActiveCompanion()?.Shush();
-            }
-        }
+        //    if (Input.GetKeyDown(KeyCode.F))
+        //    {
+        //        Debug.Log("You shushed npc");
+        //        CompanionManager.Instance.GetActiveCompanion()?.Shush();
+        //    }
+        //}
         // GUN STUFF
         if (Time.time < nextActionTime) return;
         if (Input.GetKeyDown(KeyCode.R))
@@ -94,6 +95,7 @@ public class GunController : MonoBehaviour
         SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadOpenSound);
         if (!isReloading) return; // Safety check in case player canceled early
         cylinderVisuallyOpen = true;
+        UIManager.Instance.ShowReloadTutorial();
         UpdateVisuals();
     }
 
@@ -102,6 +104,7 @@ public class GunController : MonoBehaviour
     {
         SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadCloseSound);
         cylinderVisuallyOpen = false;
+        UIManager.Instance.HideReloadTutorial();
         UpdateVisuals();
     }
 
@@ -110,6 +113,7 @@ public class GunController : MonoBehaviour
     {
         if (!TryConsumeRound())
         {
+            if (loadedAmmo <= 0) SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadCloseSound);
             return;
         }
         // Fire rate
@@ -124,9 +128,13 @@ public class GunController : MonoBehaviour
         if (firstEnemy != null && firstEnemy.TryGetComponent<IShootable>(out var shootable))
         {
             Debug.Log("You shot it");
+            if (NoiseManager.Instance != null)
+            {
+                NoiseManager.Instance.AddNoise(10f);
+            }
             shootable.OnShot();
+            return;
         }
-
         if (NoiseManager.Instance != null)
         {
             NoiseManager.Instance.AddNoise(30f);

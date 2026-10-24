@@ -7,9 +7,9 @@ public class VerminAI : BaseEnemy, IShootable
     public float aggroDistance = 2f;
 
     [Header("Audio")]
-    public AudioClip walkClip;
-    public AudioClip attackClip;
-    public AudioClip deathClip;
+    public AudioClip walkSound;
+    public AudioClip attackSound;
+    public AudioClip deathSound;
     public Sprite AttackSprite;
     protected override void Awake()
     {
@@ -19,22 +19,33 @@ public class VerminAI : BaseEnemy, IShootable
     {
         base.Start();
 
-        if (walkClip)
+        if (walkSound)
         {
-            PlayLoopingSound(walkClip,0.2f);
+            PlayLoopingSound(walkSound, 0.4f);
         }
     }
     void Update()
     {
+        if (isAttacking || player == null) return;
+
         transform.Translate(Vector3.back * rushSpeed * Time.deltaTime, Space.World);
         float distanceToPlayer = transform.position.z - player.position.z;
-        // Check if it reached the player
+        // Movement logic
+        if (distanceToPlayer > 20f)
+        {
+            transform.Translate(Vector3.back * rushSpeed * Time.deltaTime, Space.World);
+        }
+        else
+        {
+            Vector3 targetPosition = new Vector3(player.position.x, transform.position.y, player.position.z);
+            transform.position = Vector3.MoveTowards(transform.position, targetPosition, rushSpeed * Time.deltaTime);
+        }
+        // attack logic
         if (distanceToPlayer <= aggroDistance && distanceToPlayer >= -2f)
         {
             ExecutePlayerInteraction();
         }
-
-        if (distanceToPlayer < -3f)
+        else if (distanceToPlayer < -3f)
         {
             if (EnemySpawner.Instance != null)
                 EnemySpawner.Instance.RemoveFromLane(CurrentLane, this);
@@ -44,32 +55,18 @@ public class VerminAI : BaseEnemy, IShootable
     }
     protected override void ExecutePlayerInteraction()
     {
-        Debug.Log("Vermin attacked you! -1 Health");
-        if (PointBlankUI.Instance != null)
-        {
-            PointBlankUI.Instance.TriggerAttack(AttackSprite);
-        }
-        if (attackClip != null && SoundManager.Instance != null)
-        {
-            SoundManager.Instance.PlaySFX(attackClip);
-        }
-        if (PlayerScript.Instance != null)
-        {
-            PlayerScript.Instance.TakeDamage(1);
-        }
-
-        if (EnemySpawner.Instance != null)
-            EnemySpawner.Instance.RemoveFromLane(CurrentLane, this);
-
-        Destroy(gameObject);
+        TriggerStruggleAttack(AttackSprite, attackSound, Random.Range(8, 15), 4f);
     }
 
     public void OnShot()
     {
-        if (deathClip != null)
+        if (isAttacking) return;
+        if (deathSound != null && SoundManager.Instance != null)
         {
-            SoundManager.Instance.PlaySFX(deathClip);
+            SoundManager.Instance.PlaySFX(deathSound);
         }
+        if (EnemySpawner.Instance != null)
+            EnemySpawner.Instance.RemoveFromLane(CurrentLane, this);
         Debug.Log("You shot Vermin");
         Destroy(gameObject);
     }

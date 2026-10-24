@@ -2,6 +2,7 @@
 
 public class CameraSnap : MonoBehaviour
 {
+    public static CameraSnap Instance { get; private set; }
     public Transform player;
     private float snapSpeed = 50f;
 
@@ -13,6 +14,7 @@ public class CameraSnap : MonoBehaviour
 
     private float targetYRotation;
     private float currentAngle;
+
 
     void Start()
     {
@@ -30,6 +32,7 @@ public class CameraSnap : MonoBehaviour
 
     void Update()
     {
+        if (player == null) return;
         transform.position = player.position;
         HandleInput();
         currentAngle = targetYRotation;
@@ -40,16 +43,26 @@ public class CameraSnap : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.W))
             targetYRotation = angleCenter;
-
-        if (Input.GetKeyDown(KeyCode.A))
-            targetYRotation = angleLeft;
-
-        if (Input.GetKeyDown(KeyCode.D))
-            targetYRotation = angleRight;
-
         if (Input.GetKeyDown(KeyCode.S))
             targetYRotation = angleBeside;
+        if (Input.GetKeyDown(KeyCode.A))
+        {
+            if (targetYRotation == angleRight)
+                targetYRotation = angleCenter;  
+            else if (targetYRotation == angleCenter || targetYRotation == angleBeside)
+                targetYRotation = angleLeft;  
+        }
+
+        if (Input.GetKeyDown(KeyCode.D))
+        {
+            if (targetYRotation == angleLeft)
+                targetYRotation = angleCenter;  
+            else if (targetYRotation == angleCenter || targetYRotation == angleBeside)
+                targetYRotation = angleRight;   
+        }
+
     }
+
 
     void UpdateRotation()
     {

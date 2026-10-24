@@ -9,7 +9,19 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: c275793a9e45782478b992ece71348c9
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
+    path: Assets/Scenes/Day1.unity
+    guid: c7f2985896634fa4db0bb0a58f8f2eda
+  - enabled: 1
+    path: Assets/Scenes/Day2.unity
+    guid: a68196a3c36891f4bad573d58a96ad1f
+  - enabled: 1
+    path: Assets/Scenes/Day3.unity
+    guid: af9cfa9da7096ad449f6a25f2dea213e
+  - enabled: 1
+    path: Assets/Scenes/Day4.unity
+    guid: 2309cc12b3a9a644b9a2e8c5beb49589
+  - enabled: 1
+    path: Assets/Scenes/Day5.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

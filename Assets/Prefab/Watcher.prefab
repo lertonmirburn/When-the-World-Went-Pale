@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 1985421155657008001}
   - component: {fileID: 3856321881869433846}
   - component: {fileID: 1337482184166641262}
+  - component: {fileID: -4529513627483912682}
+  - component: {fileID: -6682773835592901682}
   m_Layer: 0
   m_Name: Watcher
   m_TagString: Untagged
@@ -113,7 +115,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d27795589e3189c4fa9d37bc377f3efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  isAttacking: 0
+  enemyName: The Watcher
   timeToBanish: 8
-  timeToAttack: 15
-  attackClip: {fileID: 8300000, guid: 7abbb08f16537c84586e86a1675bf82b, type: 3}
+  timeToAttack: 12
+  attackSound: {fileID: 8300000, guid: 7abbb08f16537c84586e86a1675bf82b, type: 3}
   AttackSprite: {fileID: 21300000, guid: 0db9578f6be370141babff088b94fe2c, type: 3}
+  animator: {fileID: 0}
+--- !u!95 &-4529513627483912682
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8071911151695202146}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b2f33f7f21b836f4397a99ac2d9b898e, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 1
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-6682773835592901682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8071911151695202146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0721c86985b1084a99fcd0030101880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fogStartDistance: 10
+  fogEndDistance: 80

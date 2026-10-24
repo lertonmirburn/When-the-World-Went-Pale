@@ -114,9 +114,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16d86a8b8e301064f9915bcaadd563a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  isAttacking: 0
+  enemyName: Civillian
   isUninvited: 0
-  revealDistance: 18
-  recruitDistance: 12
+  revealDistance: 30
   besideOffset: {x: -3, y: 0.43, z: -1.5}
   walkUpStartOffset: {x: -5.5, y: 0.43, z: -4.5}
   spriteRenderer: {fileID: 3996236436819077291}
@@ -134,11 +135,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 8e9d9211d69489c44b8f6d6a69da6b1b, type: 3}
   soundsClip:
   - {fileID: 8300000, guid: 6ec931fe99de4d8498041b53a65d472c, type: 3}
+  - {fileID: 8300000, guid: bafedb2255210214eb9252f34a6a71dc, type: 3}
   greetSounds:
   - {fileID: 8300000, guid: bafedb2255210214eb9252f34a6a71dc, type: 3}
   - {fileID: 8300000, guid: 51668bda862757249bae7865d3fd9843, type: 3}
-  crowdVolume: 0.2
-  besideVolume: 1
   isRecruited: 0
   isBesidePlayer: 0
 --- !u!82 &4366608668501823148
