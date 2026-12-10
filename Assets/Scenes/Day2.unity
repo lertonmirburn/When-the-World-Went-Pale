@@ -5385,9 +5385,9 @@ MonoBehaviour:
   verminPrefab: {fileID: 7522993753892200553, guid: 9d4442eedff239e41a737ed598d746be, type: 3}
   uninvitedPrefab: {fileID: 2042310153071645369, guid: f78cbc028ff016f4fb69803d8fa0f41c, type: 3}
   homesickPrefab: {fileID: 3232045694317303274, guid: 6a831e7e5034658429b979cdd7badab1, type: 3}
-  baseSpawnDelay: 30
+  baseSpawnDelay: 25
   minimumSpawnDelay: 15
-  day: 1
+  day: 2
 --- !u!114 &1978785322
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5436,7 +5436,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   companionCountText: {fileID: 39292147}
-  cycleCooldown: 1
+  cycleCooldown: 2
 --- !u!82 &1978785325
 AudioSource:
   m_ObjectHideFlags: 0

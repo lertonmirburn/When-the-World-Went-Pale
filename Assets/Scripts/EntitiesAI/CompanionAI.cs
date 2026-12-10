@@ -225,6 +225,7 @@ public class CompanionAI : BaseEnemy, IShootable
             int randomIndex = Random.Range(0,soundsClip.Length);
             SoundManager.Instance.PlaySFX(soundsClip[randomIndex]);
             NoiseManager.Instance.AddNoise(20f);
+            EnemySpawner.Instance.SpawnFrightened();
         }
         else
         {

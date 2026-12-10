@@ -5,8 +5,8 @@ public class FrightAI : BaseEnemy, IShootable, IHearNoise
 {
     [Header("Stats")]
     public float revealDistance = 25f;
-    public float minWaitTime = 5f;
-    public float maxWaitTime = 10f;
+    public float minWaitTime = 2f;
+    public float maxWaitTime = 5f;
     private float waitTime;
 
     public SpriteRenderer spriteRenderer;

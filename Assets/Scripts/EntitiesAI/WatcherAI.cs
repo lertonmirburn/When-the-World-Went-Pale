@@ -7,7 +7,7 @@ public class WatcherAI : BaseEnemy, IShootable
     public float timeToBanish = 8f;
 
     [Tooltip("How many seconds of ignoring it before it attacks")]
-    public float timeToAttack = 12f;
+    public float timeToAttack = 5f;
 
     [Header("Audio")]
     public AudioClip attackSound;
@@ -73,18 +73,15 @@ public class WatcherAI : BaseEnemy, IShootable
     {
         if (animator == null) return;
 
-        float timeLeft = timeToAttack - ignoredTimer;
         int targetState = 3;
 
-        if (timeLeft <= 3f)
-            targetState = 3; 
-        
-        else if (timeLeft <= 8f)
-            targetState = 2; 
-        
+        if (watchedTimer >= 6f)
+            targetState = 1;
+        else if (watchedTimer >= 3f)
+            targetState = 2;
         else
-            targetState = 1; 
-        
+            targetState = 3;
+
 
         // Only tell the Animator to play if the state actually needs to change
         if (targetState != currentAnimState)

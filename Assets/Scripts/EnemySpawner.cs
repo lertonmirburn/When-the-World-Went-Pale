@@ -86,7 +86,7 @@ public class EnemySpawner : MonoBehaviour
         }
         else if (day == 3)
         {
-            if (roll <= 5) // 5% chance for the rare Behemoth
+            if (roll <= 2) // 5% chance for the rare Behemoth
                 SpawnHomesick();
             if (roll <= 25) // 25% chance 
                 StartCoroutine(SpawnVermin());
@@ -97,7 +97,7 @@ public class EnemySpawner : MonoBehaviour
         }
         else if (day == 4)
         {
-            if (roll <= 5) // 5% chance for the rare Behemoth
+            if (roll <= 3) // 5% chance for the rare Behemoth
                 SpawnHomesick();
             else if (roll <= 25) // 20% chance
                 SpawnWatcher();
@@ -110,13 +110,13 @@ public class EnemySpawner : MonoBehaviour
         }
         else if (day == 5)
         {
-            if (roll <= 10) // 15% chance for the rare Behemoth
+            if (roll <= 5) // 5% chance for the rare Behemoth
                 SpawnHomesick();
-            else if (roll <= 30) // 20% chance
+            else if (roll <= 30) // 25% chance
                 SpawnWatcher();
             else if (roll <= 45) // 15% chance
                 SpawnUninvited();
-            else if (roll <= 70) // 30% chance
+            else if (roll <= 70) // 35% chance
                 SpawnFrightened();
             else // The remaining 30% 
                 StartCoroutine(SpawnVermin());
@@ -124,7 +124,7 @@ public class EnemySpawner : MonoBehaviour
     }
 
     // Monster Spawners
-    void SpawnFrightened()
+    public void SpawnFrightened()
     {
         EnemyLane randomLane = (EnemyLane)Random.Range(0, 3);
         SpawnMonster(frightenedPrefab, randomLane);

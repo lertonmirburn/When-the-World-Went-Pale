@@ -118,10 +118,10 @@ MonoBehaviour:
   isAttacking: 0
   enemyName: The Watcher
   timeToBanish: 8
-  timeToAttack: 12
+  timeToAttack: 5
   attackSound: {fileID: 8300000, guid: 7abbb08f16537c84586e86a1675bf82b, type: 3}
   AttackSprite: {fileID: 21300000, guid: 0db9578f6be370141babff088b94fe2c, type: 3}
-  animator: {fileID: 0}
+  animator: {fileID: -4529513627483912682}
 --- !u!95 &-4529513627483912682
 Animator:
   serializedVersion: 7
@@ -156,5 +156,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0721c86985b1084a99fcd0030101880, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fogStartDistance: 10
+  fogStartDistance: 55
   fogEndDistance: 80

@@ -14,7 +14,8 @@ public class CameraSnap : MonoBehaviour
 
     private float targetYRotation;
     private float currentAngle;
-
+    private float shakeDuration = 0f;
+    private float shakeMagnitude = 0f;
 
     void Start()
     {
@@ -33,12 +34,28 @@ public class CameraSnap : MonoBehaviour
     void Update()
     {
         if (player == null) return;
-        transform.position = player.position;
+        Vector3 finalPosition = player.position;
+
+        if (shakeDuration > 0f)
+        {
+            finalPosition += Random.insideUnitSphere * shakeMagnitude;
+            shakeDuration -= Time.deltaTime;
+        }
+        transform.position = finalPosition;
         HandleInput();
         currentAngle = targetYRotation;
         UpdateRotation();
     }
-
+    public void TriggerShake(float duration, float magnitude)
+    {
+        Debug.Log($"Screen Shake Started! Duration: {duration}, Magnitude: {magnitude}");
+        shakeDuration = duration;
+        shakeMagnitude = magnitude;
+    }
+    public void StopShake()
+    {
+        shakeDuration = 0f;
+    }
     void HandleInput()
     {
         if (Input.GetKeyDown(KeyCode.W))
@@ -75,5 +92,14 @@ public class CameraSnap : MonoBehaviour
     public float getCurrentAngle()
     {
         return currentAngle;
+    }
+    public void turnAngle(EnemyLane lane)
+    {
+        if (lane == EnemyLane.Left)
+            targetYRotation = angleLeft;
+        if (lane == EnemyLane.Right)
+            targetYRotation = angleRight;
+        if (lane == EnemyLane.Center)
+            targetYRotation = angleCenter;
     }
 }

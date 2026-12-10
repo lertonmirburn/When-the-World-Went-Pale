@@ -14,10 +14,12 @@ public class HomesickAI : BaseEnemy
 
     private float startPlayerZ;
     private float timer = 0f;
-
+    public float shakeIntensity = 0.2f;
+    private CameraSnap cs;
     protected override void Awake()
     {
         base.Awake();
+        cs = FindFirstObjectByType<CameraSnap>();
     }
 
     protected override void Start()
@@ -31,6 +33,15 @@ public class HomesickAI : BaseEnemy
             enemyAudio.panStereo = 1f;
         }
         PlayLoopingSound(heavyStompLoop, 1f);
+
+        if (cs != null)
+        {
+            cs.TriggerShake(timeToSurvive, shakeIntensity);
+        }
+        else
+        {
+            Debug.LogError("HomesickAI could not find CameraSnap in the scene!");
+        }
 
         if (player != null)
         {
@@ -92,5 +103,12 @@ public class HomesickAI : BaseEnemy
         }
 
         Destroy(gameObject);
+    }
+    private void OnDestroy()
+    {
+        if (cs != null)
+        {
+            cs.StopShake();
+        }
     }
 }

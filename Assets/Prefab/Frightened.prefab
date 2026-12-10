@@ -117,8 +117,8 @@ MonoBehaviour:
   isAttacking: 0
   enemyName: Fright
   revealDistance: 35
-  minWaitTime: 5
-  maxWaitTime: 10
+  minWaitTime: 3
+  maxWaitTime: 6
   spriteRenderer: {fileID: 8846844442286554817}
   warningScream: {fileID: 8300000, guid: 14ec108c65ccf1b4890a0a3b88833e50, type: 3}
   wildSounds:
