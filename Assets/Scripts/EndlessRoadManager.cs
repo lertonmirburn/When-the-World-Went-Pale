@@ -11,7 +11,7 @@ public class EndlessRoadManager : MonoBehaviour
     [Header("Tree Spawning Settings")]
     [SerializeField] private GameObject[] treePrefabs;
     [SerializeField] private int maxTreesPerSection = 5;
-    [SerializeField] private float avoidRoadWidth = 20f; // Keep trees this far from the center (so they don't block the road)
+    [SerializeField] private float roadWidth = 20f; // Keep trees this far from the center (so they don't block the road)
     [SerializeField] private float maxSpawnWidth = 80f; // How far into the forest they can spawn
 
     private GameObject[] sectionsPool = new GameObject[5];
@@ -62,7 +62,7 @@ public class EndlessRoadManager : MonoBehaviour
 
             section.transform.position = position;
 
-            // --- NEW: Shuffle the trees for the starting roads ---
+            // Shuffle the trees for the starting roads
             RandomizeTrees(section);
 
             section.SetActive(true);
@@ -121,7 +121,7 @@ public class EndlessRoadManager : MonoBehaviour
 
             newSection.transform.position = newPosition;
 
-            // NEW: Shuffle the trees every time the road recycles! 
+            // Shuffle the trees every time the road recycles
             RandomizeTrees(newSection);
 
             newSection.SetActive(true);
@@ -148,18 +148,18 @@ public class EndlessRoadManager : MonoBehaviour
         return null;
     }
 
-    // ------------------------------------ NEW TREE LOGIC ------------------------------------
+    // ------------------------------------ TREE LOGIC ------------------------------------
 
     void PopulateTrees(GameObject section)
     {
         if (treePrefabs == null || treePrefabs.Length == 0) return;
 
-        // Create a folder inside the road segment to hold the trees neatly
+        // Create a folder inside the road segment to hold the trees
         Transform treeContainer = new GameObject("Trees").transform;
         treeContainer.SetParent(section.transform);
         treeContainer.localPosition = Vector3.zero;
 
-        // Spawn the maximum possible trees and hide them
+        // Spawn the maximum trees and hide them
         for (int i = 0; i < maxTreesPerSection; i++)
         {
             GameObject tree = Instantiate(treePrefabs[Random.Range(0, treePrefabs.Length)], treeContainer);
@@ -172,7 +172,7 @@ public class EndlessRoadManager : MonoBehaviour
         Transform treeContainer = section.transform.Find("Trees");
         if (treeContainer == null) return;
 
-        // Randomize how many trees actually appear on this specific segment (e.g., between 3 and Max)
+        // Randomize how many trees actually appear on a specific segment
         int treesToSpawn = Random.Range(3, maxTreesPerSection + 1);
 
         for (int i = 0; i < treeContainer.childCount; i++)
@@ -183,24 +183,16 @@ public class EndlessRoadManager : MonoBehaviour
             {
                 tree.gameObject.SetActive(true);
 
-                // 1. Pick a random Z position along the length of the road
                 float randomZ = Random.Range(0f, sectionLength);
-
-                // 2. Decide if this tree goes on the Left (-1) or Right (1) side of the road
                 float sideMultiplier = Random.value > 0.5f ? 1f : -1f;
-
-                // 3. Pick a random X distance, making sure it stays OUTSIDE the avoidRoadWidth
-                float randomX = Random.Range(avoidRoadWidth, maxSpawnWidth) * sideMultiplier;
+                float randomX = Random.Range(roadWidth, maxSpawnWidth) * sideMultiplier;
 
                 // Apply position
                 tree.localPosition = new Vector3(randomX, 0f, randomZ);
-
-                // Give it a random rotation so they don't all look identical
-                tree.localRotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0);
             }
             else
             {
-                // Hide the extra trees we aren't using this time
+                // Hide the extra trees
                 tree.gameObject.SetActive(false);
             }
         }

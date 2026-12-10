@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour
     public GameObject pauseMenuPanel;
 
     [Header("UI Text Elements")]
-    public TMP_Text deathReasonText; // Drag your "Killed by..." Text object here!
+    public TMP_Text deathReasonText; 
 
     private bool isGameOver = false;
     private bool isPaused = false;
@@ -62,13 +62,11 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Now requires a string telling it what killed you
     public void TriggerLose(string killerName)
     {
         if (isGameOver) return;
         isGameOver = true;
 
-        // Update the text before showing the panel
         if (deathReasonText != null)
         {
             deathReasonText.text = "Killed by: " + killerName;

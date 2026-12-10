@@ -13,7 +13,6 @@ public class NoiseManager : MonoBehaviour
 
     void Awake()
     {
-        // Set up the Singleton
         if (Instance == null) 
             Instance = this;
         else Destroy(gameObject);

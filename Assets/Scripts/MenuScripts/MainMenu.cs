@@ -42,14 +42,12 @@ public class MainMenuManager : MonoBehaviour
         mainMenuPanel.SetActive(true);
     }
 
-    // Opens the combined How to Play & Credits screen
     public void OpenInfoPanel()
     {
         mainMenuPanel.SetActive(false);
         infoPanel.SetActive(true);
     }
 
-    // Closes the Info screen and goes back to the main menu
     public void CloseInfoPanel()
     {
         infoPanel.SetActive(false);

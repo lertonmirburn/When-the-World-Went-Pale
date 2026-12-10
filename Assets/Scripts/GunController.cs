@@ -88,8 +88,6 @@ public class GunController : MonoBehaviour
 
     }
     // --- ANIMATION EVENTS FOR VISUAL SYNC ---
-
-    // Put this event on the LAST frame of reload_open
     public void OnCylinderOpened()
     {
         SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadOpenSound);
@@ -99,7 +97,6 @@ public class GunController : MonoBehaviour
         UpdateVisuals();
     }
 
-    // Put this event on the frame of reload_close where the cylinder snaps shut (or last frame)
     public void OnCylinderClosed()
     {
         SoundManager.Instance.PlaySFX(SoundManager.Instance.reloadCloseSound);

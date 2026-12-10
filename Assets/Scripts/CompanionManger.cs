@@ -5,7 +5,7 @@ public class CompanionManager : MonoBehaviour
 {
     public static CompanionManager Instance { get; private set; }
     [Header("UI")]
-    public TMP_Text companionCountText; // Drag your CompanionCountText here in the Inspector!
+    public TMP_Text companionCountText; 
     [Header("Position beside Player (Angle -120)")]
     private Transform player;
     private List<CompanionAI> companionList = new List<CompanionAI>();

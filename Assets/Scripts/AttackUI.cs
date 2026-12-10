@@ -15,7 +15,7 @@ public class AttackUI : MonoBehaviour
     public UnityEngine.UI.Image struggleCircleFill;
 
     [Header("Attack Effect Settings")]
-    public float defaultDuration = 0.45f; // For quick hits (Vermin)
+    public float defaultDuration = 0.45f; // For Vermin
     public float shakeIntensity = 20f;
     public float startScale = 1f;
     public float endScale = 1.25f;
@@ -49,15 +49,14 @@ public class AttackUI : MonoBehaviour
         }
     }
 
-    // Notice we added customDuration here!
-    public void TriggerAttack(Sprite monsterAttackSprite, float customDuration = -1f)
+    public void TriggerAttack(Sprite monsterAttackSprite, float duration = -1f)
     {
         if (attackImage == null || monsterAttackSprite == null) return;
 
         if (activeAttackRoutine != null)
             StopCoroutine(activeAttackRoutine);
 
-        float durationToUse = (customDuration > 0f) ? customDuration : defaultDuration;
+        float durationToUse = (duration > 0f) ? duration : defaultDuration;
         activeAttackRoutine = StartCoroutine(PlayPointBlankRoutine(monsterAttackSprite, durationToUse));
     }
 

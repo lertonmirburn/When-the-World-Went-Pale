@@ -101,9 +101,10 @@ public class FrightAI : BaseEnemy, IShootable, IHearNoise
 
         Destroy(gameObject);
     }
+
     public void OnNoiseDetected(Vector3 location)
     {
-        // if a loud noise happens, the Charger could skip its wait timer
+        // if a loud noise happens, the Fright could skip its wait timer
         if (!isRushing)
         {
             TriggerRush();
